@@ -1,0 +1,13 @@
+{
+  "name": "studio",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@fontsource/monaspace-neon": "^5.3.1",
+    "clipper-lib": "^6.4.2",
+    "fontkit": "^3.1.1",
+    "svgpath": "^2.6.0",
+    "wawoff2": "^2.0.1"
+  }
+}
