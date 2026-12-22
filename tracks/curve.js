@@ -103,3 +103,21 @@ export function sample(beziers, step) {
   }
   return out;
 }
+
+// A cubic, cut into pieces of the same length.
+export function sweep(a, b, c, d, step) {
+  const dense = Array.from({ length: 201 }, (_, i) => {
+    const t = i / 200, w = 1 - t;
+    return [0, 1].map(k => w * w * w * a[k] + 3 * w * w * t * b[k] + 3 * w * t * t * c[k] + t * t * t * d[k]);
+  });
+  const reach = [0];
+  for (let i = 1; i < dense.length; i++) reach.push(reach[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+  const count = Math.max(2, Math.round(reach.at(-1) / step));
+  let k = 1;
+  return Array.from({ length: count }, (_, i) => {
+    const want = reach.at(-1) * i / count;
+    while (reach[k] < want) k++;
+    const f = (want - reach[k - 1]) / (reach[k] - reach[k - 1]);
+    return [0, 1].map(j => dense[k - 1][j] + (dense[k][j] - dense[k - 1][j]) * f);
+  });
+}

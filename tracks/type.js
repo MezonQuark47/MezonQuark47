@@ -5,29 +5,32 @@ const require = createRequire(import.meta.url);
 const fontkit = require('fontkit');
 const { decompress } = require('wawoff2');
 
-// The typeface GitHub sets its own pages in.
-const file = new URL('./node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2', import.meta.url);
-const base = fontkit.create(Buffer.from(await decompress(readFileSync(file))));
+const load = async file => fontkit.create(Buffer.from(await decompress(readFileSync(new URL('./node_modules/' + file, import.meta.url)))));
+
+// Both are GitHub's own: one for its pages, one for its editors.
+const sans = await load('@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2');
+const mono = await load('@fontsource/monaspace-neon/files/monaspace-neon-latin-500-normal.woff2');
 const cuts = new Map();
 
-function cut(weight, stretch) {
+function cut(face, weight, stretch) {
+  if (face === 'mono') return mono;
   const key = weight + '/' + stretch;
-  if (!cuts.has(key)) cuts.set(key, base.getVariation({ wght: weight, wdth: stretch }));
+  if (!cuts.has(key)) cuts.set(key, sans.getVariation({ wght: weight, wdth: stretch }));
   return cuts.get(key);
 }
 
-export function measure(text, { size, weight = 400, stretch = 100, tracking = 0 }) {
-  const font = cut(weight, stretch);
+export function measure(text, { size, face = 'sans', weight = 400, stretch = 100, tracking = 0 }) {
+  const font = cut(face, weight, stretch);
   return font.layout(text).advanceWidth * size / font.unitsPerEm + tracking * text.length;
 }
 
 // Where each glyph of a line lands, with its outline still in font units.
-export function place(text, { x, y, size, weight = 400, stretch = 100, tracking = 0 }) {
-  const font = cut(weight, stretch), scale = size / font.unitsPerEm, run = font.layout(text);
+export function place(text, { x, y, size, face = 'sans', weight = 400, stretch = 100, tracking = 0 }) {
+  const font = cut(face, weight, stretch), scale = size / font.unitsPerEm, run = font.layout(text);
   let pen = x;
   return run.glyphs.map((glyph, i) => {
     const { xOffset, yOffset, xAdvance } = run.positions[i];
-    const at = { key: `${weight}-${stretch}-${glyph.id}`, commands: glyph.path.commands, scale, x: pen + xOffset * scale, y: y - yOffset * scale };
+    const at = { key: `${face}-${weight}-${stretch}-${glyph.id}`, commands: glyph.path.commands, scale, x: pen + xOffset * scale, y: y - yOffset * scale };
     pen += xAdvance * scale + tracking;
     return at;
   });

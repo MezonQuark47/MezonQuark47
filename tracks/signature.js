@@ -16,11 +16,11 @@ const knots = [
   [401, 34], [420, 0, 0], [456, 76], [492, 190], [478, 235, 180], [455, 188], [449, 96, 270],
   [448, 0, 270, 88],
   [452, 44], [482, 96, 18], [506, 80, 270], [484, 56, 188], [466, 54, 200, -48],
-  [494, 18], [530, 0, 4], [580, 12, 18],
+  [494, 18], [530, 0, 4],
 ];
 
-export function signature({ x, y, scale = 1, slant = 10, step = 0.5 }) {
+export function signature({ x, y, scale = 1, slant = 10, step = 0.5, tail = [[580, 12, 18]] }) {
   const lean = Math.tan(slant * Math.PI / 180);
-  const beziers = hobby(knots).map(b => b.map(([px, py]) => [x + (px + py * lean) * scale, y - py * scale]));
+  const beziers = hobby([...knots, ...tail]).map(b => b.map(([px, py]) => [x + (px + py * lean) * scale, y - py * scale]));
   return sample(beziers, step);
 }

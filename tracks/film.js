@@ -2,6 +2,9 @@
 // (cool, white, warm); develop() turns the same exposure into light on a
 // dark page or ink on a white one.
 
+export const clamp = v => Math.min(1, Math.max(0, v));
+export const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+
 export class Film {
   constructor(width, height) {
     this.width = width;
@@ -122,9 +125,8 @@ const ink = curveTable(v => Math.exp(-Math.max(0, v - 0.014)));
 
 // Fades the outermost pixels into the page so the picture has no border.
 export function vignette(width, height, { left = 0, right = 0, top = 0, bottom = 0 }) {
-  const ease = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
-  const cols = Float32Array.from({ length: width }, (_, x) => (left ? ease(x / left) : 1) * (right ? ease((width - 1 - x) / right) : 1));
-  const rows = Float32Array.from({ length: height }, (_, y) => (top ? ease(y / top) : 1) * (bottom ? ease((height - 1 - y) / bottom) : 1));
+  const cols = Float32Array.from({ length: width }, (_, x) => (left ? smooth(x / left) : 1) * (right ? smooth((width - 1 - x) / right) : 1));
+  const rows = Float32Array.from({ length: height }, (_, y) => (top ? smooth(y / top) : 1) * (bottom ? smooth((height - 1 - y) / bottom) : 1));
   return { cols, rows };
 }
 
